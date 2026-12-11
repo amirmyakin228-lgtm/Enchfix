@@ -1,0 +1,44 @@
+name: Build Enchantment Forge
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Dependencies
+        shell: pwsh
+        run: |
+          git clone https://github.com/alandtse/CommonLibVR "Enchantment Forge 1.4.0 source/_skse_deps/commonlibsse-ng"
+          git -C "Enchantment Forge 1.4.0 source/_skse_deps/commonlibsse-ng" checkout 9955ae3b18dd0aedbebb58fa207a4b7180eb6d67
+          git -C "Enchantment Forge 1.4.0 source/_skse_deps/commonlibsse-ng" submodule update --init --recursive
+          git clone https://github.com/microsoft/DirectXTK "Enchantment Forge 1.4.0 source/_skse_deps/directxtk"
+          git -C "Enchantment Forge 1.4.0 source/_skse_deps/directxtk" checkout 861f3e7df437b50d1f28c964769329e9b23a50fb
+
+      - name: Configure
+        run: cmake -S "Enchantment Forge 1.4.0 source/EnchantmentForge/Plugin" -B build -A x64
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package/SKSE/Plugins | Out-Null
+          Copy-Item build/Release/EnchantmentForge.dll package/SKSE/Plugins/
+          Copy-Item "Enchantment Forge 1.4.0 source/EnchantmentForge/SKSE/Plugins/EnchantmentForge.ini" package/SKSE/Plugins/
+
+      - name: Upload DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: EnchantmentForge-Cyrillic-Test
+          path: package/
