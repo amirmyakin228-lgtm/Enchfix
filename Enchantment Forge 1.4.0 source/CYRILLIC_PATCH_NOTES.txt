@@ -1,0 +1,18 @@
+Enchantment Forge 1.4.0 — Cyrillic source patch
+
+This archive contains the original 1.4.0 source tree with a targeted change in:
+  EnchantmentForge/Plugin/src/UI/D3D11Hook.cpp
+
+Change:
+- Load TrueType fonts with Dear ImGui's GetGlyphRangesCyrillic().
+- If the configured font is unavailable or "default" is selected, try Windows Segoe UI
+  with the Cyrillic glyph range before using ImGui's built-in fallback font.
+
+IMPORTANT:
+This is a PATCHED SOURCE ARCHIVE, NOT an installable Skyrim mod. It does not contain
+an already rebuilt EnchantmentForge.dll. The DLL must be compiled using the original
+README build requirements (Visual Studio 2022+ with Desktop development with C++ and Git).
+
+This change addresses a plausible UI glyph-coverage cause. It cannot fix text that has
+already been converted to literal question marks before reaching ImGui. Runtime testing
+is required to confirm whether this resolves every affected label.
